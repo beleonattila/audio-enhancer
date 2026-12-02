@@ -142,6 +142,8 @@ Each tool gets its own Python 3.11 venv with PyTorch 2.5.1 + CUDA 12.4, because 
 
 ffmpeg is taken from `$FFMPEG`, else from `PATH`, else from the `imageio-ffmpeg` binary installed in `.venv`.
 
+**Windows Smart App Control:** it blocks unsigned executables and DLLs ("An Application Control policy has blocked this file"), including the Python builds uv downloads. Install the signed python.org Python 3.11 (`winget install --id Python.Python.3.11 -e`) and run `UV_PYTHON_PREFERENCE=only-system ./setup.sh --all` so the venvs are built on it. With that, all environments import and the default pipeline runs; the pipeline scripts avoid `soxr`, whose compiled extension is unsigned.
+
 ## Repository layout
 
 ```

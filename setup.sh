@@ -26,7 +26,7 @@ if [ "$1" = "--all" ]; then
   mkenv envs/resemble "numpy<2" "librosa==0.10.1" soundfile scipy omegaconf resampy tqdm rich matplotlib pandas celluloid tabulate ptflops huggingface_hub
   uv pip install --python "$(pyenv envs/resemble)" --no-deps resemble-enhance==0.0.1
 
-  mkenv envs/clearvoice "clearvoice==0.1.2" soxr imageio-ffmpeg
+  mkenv envs/clearvoice "clearvoice==0.1.2" scipy imageio-ffmpeg
   uv pip install --python "$(pyenv envs/clearvoice)" --reinstall-package torch --reinstall-package torchaudio "${TORCH[@]}"
   # clearvoice 0.1.2 bug: MossFormer2_SR_48K crashes for batch size 1 (squeeze() drops the batch dim)
   DB="$(find envs/clearvoice -path '*clearvoice/utils/decode_batch.py' | head -1)"

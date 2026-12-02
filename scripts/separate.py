@@ -9,7 +9,9 @@ env:   envs/clearvoice
 - Segments are crossfaded (sin²/cos²) over the overlap.
 """
 import argparse, os, sys, time
-import numpy as np, soundfile as sf, soxr, torch
+import math
+import numpy as np, soundfile as sf, torch
+from scipy.signal import resample_poly
 
 ap = argparse.ArgumentParser()
 ap.add_argument('inp'); ap.add_argument('out_prefix')
@@ -26,7 +28,8 @@ m.args.one_time_decode_length = 1e6          # we segment ourselves
 
 SR = 16000
 x, sr = sf.read(inp, dtype='float32', always_2d=True)
-x = soxr.resample(x.mean(1), sr, SR, quality='VHQ').astype(np.float32)
+g = math.gcd(sr, SR)   # polyphase FIR resampling (Kaiser window); soxr's compiled extension is blocked by Windows Smart App Control
+x = resample_poly(x.mean(1), SR // g, sr // g, window=('kaiser', 10.0)).astype(np.float32)
 N, seg, ov = len(x), int(a.seg * SR), int(a.ov * SR)
 fade = (np.sin(np.linspace(0, np.pi / 2, ov, endpoint=False)) ** 2).astype(np.float32)
 y = np.zeros((2, N), np.float32)
