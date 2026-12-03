@@ -125,14 +125,12 @@ function render() {
   const input = document.createElement('div');
   const showingInput = currentView?.kind === 'input';
   input.className = 'tile input' + (showingInput ? ' showing' : '') + (activeUid === 'input' ? ' active' : '');
+  input.title = inputName ? 'Click to show the original input in the ribbon' : 'Click to choose an audio file';
   input.innerHTML = `<div class="ico"><i data-lucide="file-audio"></i></div>
     <div><div class="title">Input${showingInput ? '<span class="tag">in ribbon</span>' : ''}</div>
-      <div class="sub">${inputName ? inputName : 'Click to choose an audio file'}</div></div>
-    <div class="acts">
-      <button class="iconbtn restore" title="Show the original input in the ribbon" ${inputName && !showingInput ? '' : 'disabled'}><i data-lucide="undo-2"></i></button>
-      <button class="iconbtn" title="Choose file"><i data-lucide="folder-open"></i></button></div>`;
-  input.onclick = () => { setActive('input'); browse(); };
-  input.querySelector('.restore').onclick = (e) => { e.stopPropagation(); setActive('input'); showInput(); };
+      <div class="sub">${inputName ? inputName : 'Click to choose an audio file'}</div></div>`;
+  // like the step tiles: a click shows this audio in the ribbon (choosing a file is the ribbon's Input button)
+  input.onclick = () => { setActive('input'); if (inputName) showInput(); else browse(); };
   root.appendChild(input);
 
   pipeline.forEach((t, i) => {
@@ -436,7 +434,7 @@ $('#save').onclick = async () => {
   const r = await api('/api/save', { kind: currentView.kind, key: currentView.key, start: sel ? sel.start : null, end: sel ? sel.end : null });
   if (r.ok) toast(`Saved ${r.path}`);
 };
-$('#viewInput').onclick = async () => { const r = await api('/api/view/input'); if (r.ok) loadView(r.view); };
+$('#viewInput').onclick = () => browse();          // choose and load the input file (the Input tile shows it)
 $('#viewOutput').onclick = async () => { const r = await api('/api/view/output'); if (r.ok) loadView(r.view); };
 
 async function browse() {

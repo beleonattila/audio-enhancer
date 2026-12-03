@@ -52,10 +52,10 @@ A local web UI for building, auditioning and running pipelines visually. Start i
 - Drag on either ribbon to select. A single click outside the selection cancels it; a click inside it only moves the playhead.
 - **Cut** makes the selection the working input, a quick way to tune on a 3-minute snippet; **Full file** goes back.
 - **Save** writes the selection, or the whole shown audio, as WAV / FLAC / MP3.
-- **Input / Output** switches between the original and the last full run's result.
+- **Input** (top left) opens the file browser and loads the input file. **Output** shows the last full run's result.
 
 **Pipeline:** a vertical chain of tiles, starting with the fixed **Input** tile.
-- Click the Input tile to choose a file; its ↶ button brings the original input back into the ribbons.
+- Click the Input tile to show the original input in the ribbons, like clicking a finished step shows its result.
 - Drag steps in from the **inventory** (classic manipulations in cyan, neural networks in magenta; hover an icon for its full name).
 - Drag tiles to reorder them, use the bin icon to remove one, and the gear icon to edit its settings.
 - **Mix** can blend with the input or any earlier step, e.g. 50 % of a filter-only step under a generative one.

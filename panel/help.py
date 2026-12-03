@@ -1,8 +1,8 @@
 """Explanations shown in the panel's "Active step" help box: what each step does, where it belongs, and its parameters."""
 
 INPUT = dict(
-    desc="The recording the pipeline runs on: the whole file, or the section kept with Cut. Click the tile to choose a file; "
-         "the ↶ button shows the original input in the ribbon again.",
+    desc="The recording the pipeline runs on: the whole file, or the section kept with Cut. Choose a file with the "
+         "Input button at the top left of the ribbon; click this tile to show the original input in the ribbon again.",
     where="Always first.")
 
 STEPS = {
