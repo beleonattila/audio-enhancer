@@ -135,10 +135,10 @@ Requirements:
 
 ```bash
 ./setup.sh          # .venv (ffmpeg, evaluation, control panel), envs/sidon, envs/dfn
-./setup.sh --all    # also envs/clearvoice, envs/sep (RoFormer / UVR), envs/resemble, envs/vf
+./setup.sh --all    # also envs/clearvoice, envs/sep (RoFormer / UVR), envs/resemble, envs/vf, envs/dsidon2, envs/lavasr
 ```
 
-Each tool gets its own Python 3.11 venv with PyTorch 2.5.1 + CUDA 12.4, because their dependency pins conflict. Model weights download from Hugging Face into `models/` on first run.
+Each tool gets its own Python 3.11 venv with PyTorch 2.15 + CUDA 13.2 (DeepFilterNet: 2.5.1 + CUDA 12.4), because their dependency pins conflict. Model weights download from Hugging Face into `models/` on first run.
 
 ffmpeg is taken from `$FFMPEG`, else from `PATH`, else from the `imageio-ffmpeg` binary installed in `.venv`.
 
@@ -158,6 +158,7 @@ panel/
 setup.sh                   environment setup
 scripts/
   sidon_enhance.py         Sidon restoration, segmented
+  lavasr_enhance.py        LavaSR v2 bandwidth extension, segmented, automatic cutoff (envs/lavasr)
   dfn_enhance.py           DeepFilterNet3, segmented
   separate.py              2-speaker separation (ClearerVoice MossFormer2 SS), level-consistent, speaker order tracked
   wpe_run.py               WPE dereverberation (classical), segmented, keeps stereo
@@ -169,10 +170,18 @@ eval/
   dropouts.py              finds spans where an enhanced file lost speech present in the original
   stats.py                 loudness, octave balance, noise-floor spectrum
   spec.py                  stacked comparison spectrograms
+  compare.py               scores a folder of system outputs: DNSMOS, UTMOS, Distill-MOS, bandwidth, pause floor,
+                           Whisper transcripts (Hungarian content drift)
+  listen_page.py           local listening page (players, scores, transcripts, blind mode) for compare results
 experiments/               runners for the tools that lost the comparison
   resemble_run.py          resemble-enhance on Windows (deepspeed stubbed, weights via huggingface_hub)
   clearvoice_run.py        ClearerVoice-Studio MossFormer2 SE/SR chains (fixed-length SR padding for speed)
   voicefixer_run.py        VoiceFixer
+  dialoguesidon2_run.py    DialogueSidon2 2-speaker separation + restoration (envs/dsidon2, 24 kHz model output)
+  candidate_run.py         runners for LavaSR, TF-Restormer, UniPASE, Apollo, Stream.FM (one env each)
+  setup_candidates.sh      clones the candidate repos into work/candidates/repos and builds their envs (the
+                           rejected ones only when named)
+  compare_candidates.sh    runs current tools + candidates on excerpts and scores them (results: docs/candidates.md)
 ```
 
 Example evaluation:

@@ -5,7 +5,7 @@ python resemble_run.py IN.wav OUT.wav --mode {denoise,enhance} [--lambd 0.5 --ta
 Long files are processed in ~segment-second pieces with `overlap` seconds crossfade.
 Output is 44.1 kHz mono float WAV (PCM_24 by default; --subtype to change).
 """
-import argparse, sys, time, types
+import argparse, os, sys, time, types
 from pathlib import Path
 
 # deepspeed is only used for training; stub it so resemble_enhance imports.
@@ -18,7 +18,8 @@ for name in ("deepspeed", "deepspeed.accelerator", "deepspeed.runtime", "deepspe
     sys.modules[name] = m
 
 import pathlib
-pathlib.PosixPath = pathlib.WindowsPath  # hparams.yaml was saved on Linux and contains PosixPath tags
+if os.name == 'nt':
+    pathlib.PosixPath = pathlib.WindowsPath  # hparams.yaml was saved on Linux and contains PosixPath tags
 
 import numpy as np
 import soundfile as sf

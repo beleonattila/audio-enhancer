@@ -148,6 +148,13 @@ def _cvsr(ctx, inp, out, p):
     ctx.proc([E.pyenv('envs/clearvoice'), os.path.join(ROOT, 'experiments', 'clearvoice_run.py'), inp, out, 'sr48'])
 
 
+@step('lavasr', 'LavaSR v2 bandwidth extension (fast, rebuilds the band above a cutoff)', 'neural', 'zap',
+      [P('cutoff', 'Cutoff (Hz, 0 = auto)', 0, lo=0, hi=8000, step=250)], short='LavaSR')
+def _lavasr(ctx, inp, out, p):
+    ctx.proc([E.pyenv('envs/lavasr'), os.path.join(ROOT, 'scripts', 'lavasr_enhance.py'), inp, out,
+              '--cutoff', str(int(p['cutoff'])) if p['cutoff'] else 'auto'])
+
+
 @step('sidon', 'Sidon generative speech restoration (full band, dry)', 'neural', 'wand-sparkles', short='Sidon')
 def _sidon(ctx, inp, out, p):
     ctx.proc([E.pyenv('envs/sidon'), os.path.join(ROOT, 'scripts', 'sidon_enhance.py'), inp, out, '--seg', '30'])
@@ -169,6 +176,46 @@ def _sep_sidon(ctx, inp, out, p):
         os.remove(f)
 
 
+DS2_OUTPUT = {'both speakers': None, 'speaker 1': 1, 'speaker 2': 2}
+
+
+@step('dsidon2', 'DialogueSidon2: 2-speaker separation + restoration in one model (24 kHz)', 'neural', 'messages-square',
+      [P('output', 'Output', 'both speakers', kind='select', options=list(DS2_OUTPUT)),
+       P('bwe', 'Bandwidth extension', 'Sidon', kind='select', options=['none', 'Sidon', 'LavaSR', 'ClearerVoice SR'])],
+      short='DialogueSidon2')
+def _dsidon2(ctx, inp, out, p):
+    pre = out[:-4] + '_ds2'
+    keep = [DS2_OUTPUT[p['output']]] if DS2_OUTPUT[p['output']] else [1, 2]
+    sidon = p['bwe'] == 'Sidon'
+    ctx.proc([E.pyenv('envs/dsidon2'), os.path.join(ROOT, 'experiments', 'dialoguesidon2_run.py'), inp, pre + '.wav',
+              '--speakers'], span=(0, 0.35 if p['bwe'] != 'none' else 1.0))
+    total, tmp = None, [pre + '.wav', f"{pre}_spk1.wav", f"{pre}_spk2.wav"]
+    for j, i in enumerate(keep):
+        src = f"{pre}_spk{i}.wav"
+        if sidon:   # Sidon on each voice alone: it rebuilds the band above 12 kHz without hearing two voices at once
+            r = f"{pre}_spk{i}_sidon.wav"; tmp.append(r)
+            a, b = 0.35 + 0.65 * j / len(keep), 0.35 + 0.65 * (j + 1) / len(keep)
+            ctx.proc([E.pyenv('envs/sidon'), os.path.join(ROOT, 'scripts', 'sidon_enhance.py'), src, r, '--seg', '30'], span=(a, b))
+            xi, yi = E.read48(src), E.read48(r)
+            yi *= np.sqrt(np.mean(xi ** 2)) / max(np.sqrt(np.mean(yi ** 2)), 1e-9)   # keep the speakers' relative level
+        else:
+            yi = E.read48(src)
+        total = yi if total is None else total[:len(yi)] + yi[:len(total)]
+    if p['bwe'] in ('ClearerVoice SR', 'LavaSR'):
+        mixed = pre + '_mix.wav'; tmp.append(mixed)
+        sf.write(mixed, total, E.SR, subtype='FLOAT')
+        if p['bwe'] == 'LavaSR':   # 6 kHz scored best after DialogueSidon2 (docs/candidates.md)
+            ctx.proc([E.pyenv('envs/lavasr'), os.path.join(ROOT, 'scripts', 'lavasr_enhance.py'), mixed, out,
+                      '--cutoff', '6000'], span=(0.35, 1.0))
+        else:
+            ctx.proc([E.pyenv('envs/clearvoice'), os.path.join(ROOT, 'experiments', 'clearvoice_run.py'), mixed, out,
+                      'sr48'], span=(0.35, 1.0))
+    else:
+        sf.write(out, total, E.SR, subtype='FLOAT')
+    for f in tmp:
+        if os.path.exists(f): os.remove(f)
+
+
 ROFORMER = {'aggressive': 'dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt',
             'less aggressive': 'dereverb_mel_band_roformer_less_aggressive_anvuew_sdr_18.8050.ckpt',
             'mono': 'dereverb_mel_band_roformer_mono_anvuew.ckpt'}
@@ -176,7 +223,8 @@ ROFORMER = {'aggressive': 'dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt',
 
 def separator(ctx, inp, out, model, stem):
     d = out[:-4] + '_sepdir'; os.makedirs(d, exist_ok=True)
-    ctx.proc([E.pyenv('envs/sep').replace('python.exe', 'audio-separator.exe'), inp, '--model_filename', model,
+    sep_bin = os.path.dirname(E.pyenv('envs/sep'))
+    ctx.proc([os.path.join(sep_bin, 'audio-separator' + ('.exe' if os.name == 'nt' else '')), inp, '--model_filename', model,
               '--model_file_dir', os.path.join(ROOT, 'models', 'uvr'), '--output_dir', d, '--output_format', 'WAV',
               '--single_stem', stem, '--custom_output_names', json.dumps({stem: 'result'})])
     shutil.move(os.path.join(d, 'result.wav'), out); shutil.rmtree(d, ignore_errors=True)
@@ -311,7 +359,7 @@ class Job:
     def proc(self, cmd, span=(0.0, 1.0)):
         """Run a step script, streaming its output into the log and the progress bar."""
         env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUNBUFFERED='1',
-                   PATH=os.path.join(ROOT, 'envs', 'sep', 'Scripts') + os.pathsep + os.environ.get('PATH', ''))
+                   PATH=os.path.dirname(E.pyenv('envs/sep')) + os.pathsep + os.environ.get('PATH', ''))
         self.popen = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
                                       errors='replace', env=env, cwd=ROOT)
         tail = []

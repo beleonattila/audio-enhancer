@@ -239,7 +239,9 @@ def cancel():
 
 @app.post('/api/open_folder')
 def open_folder():
-    if S['out_dir'] and os.path.isdir(S['out_dir']): os.startfile(S['out_dir'])
+    if S['out_dir'] and os.path.isdir(S['out_dir']):
+        if os.name == 'nt': os.startfile(S['out_dir'])
+        else: subprocess.Popen(['open' if sys.platform == 'darwin' else 'xdg-open', S['out_dir']])
     return jsonify(ok=True)
 
 

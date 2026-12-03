@@ -143,6 +143,20 @@ STEPS = {
         desc="ClearerVoice MossFormer2 SR 48k: neural bandwidth extension that predicts missing high frequencies. "
              "On very muffled sources it can sound artificial.",
         where="After cleaning; not together with Sidon.", params={}),
+    'lavasr': dict(
+        desc="LavaSR v2 (Apache-2.0): fast neural bandwidth extension. Keeps the input below the cutoff and generates "
+             "everything above it, up to 24 kHz: about a second for 3 minutes, 0.2 GB of GPU memory. It only rebuilds "
+             "the top band; it does not remove noise or reverb. It works from a 16 kHz copy, so whatever the input had "
+             "above the cutoff (and above 8 kHz) is replaced by generated sound.",
+        where="On muffled sources (phone or Zoom calls, old or low-bitrate recordings), after the cleaning steps. Not "
+              "after Sidon, which already outputs full band. After DialogueSidon2 use its 'LavaSR' bandwidth option, "
+              "which does the same thing.",
+        params=dict(
+            cutoff="Where the input's real content ends: below it the input is kept, above it LavaSR generates. 0 = auto: "
+                   "finds the sharp drop a codec or phone line leaves in the spectrum and goes just below it, or uses "
+                   "6000 Hz when there is none (best after DialogueSidon2 in the tests). Set it by hand when you can see "
+                   "the edge in the spectrogram: too high leaves a dull gap between the content and the cutoff; too low "
+                   "replaces real treble with generated treble.")),
     'sidon': dict(
         desc="Sidon: multilingual generative speech restoration. Re-synthesises the voice at 48 kHz — removes noise, "
              "reverb and codec damage, rebuilds the high frequencies. Very clean and full, but can sound sterile, gate "
@@ -153,6 +167,26 @@ STEPS = {
              "back together. Sidon never hears two voices at once, so overlapping speech survives better. About twice "
              "as slow as Sidon.",
         where="Instead of Sidon when the hosts talk over each other.", params={}),
+    'dsidon2': dict(
+        desc="DialogueSidon2 (sarulab-speech, Nov 2026): one model that separates a two-person conversation and restores "
+             "each voice at the same time, in a single deterministic pass (the same input always gives the same output). "
+             "It replaces the two-model 'Separate + Sidon' chain, gives very quiet pauses, and is fast (about 6 minutes "
+             "for an hour). The model outputs 24 kHz, so nothing above 12 kHz survives unless a bandwidth extension "
+             "follows. Its separation was trained mostly on English conversation: on Hungarian, listen for shortened "
+             "long vowels and consonants (kor/kór, hal/hall). Non-commercial licence (CC BY-NC 4.0).",
+        where="Instead of Sidon or 'Separate + Sidon', when two people talk, especially over each other. Follow with "
+              "Dropout repair and a Mix like the other generative steps.",
+        params=dict(
+            output="Which voices go on. 'both speakers' adds the two restored voices back together at their original "
+                   "relative level: the normal choice. 'speaker 1' / 'speaker 2' keep one voice only, to check what the "
+                   "model did to each person. Which person is 1 or 2 depends on the recording.",
+            bwe="How the missing band above 12 kHz is rebuilt. 'Sidon' runs Sidon on each voice separately: full, "
+                "bright, 48 kHz, but slower and it brings back some pause noise. 'ClearerVoice SR' extends the mixed "
+                "result with a filter-like model that invents less, but it is very slow (about 5–6 minutes per minute "
+                "of audio: use it on a Cut snippet, not a whole episode). 'LavaSR' extends the mixed result in about a second, "
+                "keeps the quiet pauses and scored best on the Hungarian test (Distill-MOS 4.46 vs 4.31 with no "
+                "extension); its top end is less bright than Sidon's. 'none' keeps the dull 24 kHz output, e.g. when a "
+                "later step extends the band or to hear the model alone.")),
     'roformer': dict(
         desc="MelBand RoFormer de-reverb (anvuew's vocal models): estimates the reverb and removes it without "
              "re-synthesising the voice. The stereo models rely on differences between the channels — they do nothing "

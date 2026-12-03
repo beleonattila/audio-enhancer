@@ -1,7 +1,7 @@
 """Sidon speech restoration (sarulab-speech/sidon-v0.1, TorchScript), segmented. Output: 48 kHz mono.
 
 usage: python sidon_enhance.py in.wav out.wav [--seg 30] [--ov 1] [--start S --dur D] [--weights DIR]
-env:   envs/sidon (torch 2.5.1+cu124, transformers). Needs a CUDA GPU (the released weights are CUDA TorchScript).
+env:   envs/sidon (torch 2.15+cu132, transformers). Needs a CUDA GPU (the released weights are CUDA TorchScript).
 Weights are downloaded from Hugging Face into models/sidon on first run.
 The input gets ONE global gain (0.9 / file peak) so every segment sees the same level.
 """
