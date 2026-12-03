@@ -30,7 +30,7 @@ errors, and enhanced versions often reveal backchannels the original transcript 
 | original | 2.07 | 3.19 | 1.27 | 5637 | -32.7 | -0.12 | 0 | | |
 | Sidon (current) | **3.48** | 4.50 | **2.85** | 8824 | -48.6 | -0.07 | 10.2 | 2.8 | 2.2 |
 | Sidon → DFN (current README chain) | **3.48** | 4.51 | **2.86** | **8848** | -52.6 | -0.07 | 10.2 | 3.2 | 2.2 |
-| Separate + Sidon (current panel default) | 3.39 | 4.31 | 2.59 | 8648 | -52.2 | -0.08 | 8.4 | 21 | 2.2 |
+| Separate + Sidon (panel default until December 2026) | 3.39 | 4.31 | 2.59 | 8648 | -52.2 | -0.08 | 8.4 | 21 | 2.2 |
 | ClearerVoice SE (current) | 2.27 | 3.30 | 1.28 | 5637 | -52.8 | -0.12 | 2.9 | 1.9 | |
 | **DialogueSidon2** | 3.47 | 4.31 | 2.61 | 5777 | **-59.1** | **-0.06** | 9.2 | 5.1 | 3.4 |
 | DialogueSidon2 → Sidon per voice | 3.44 | 4.27 | 2.62 | 8660 | -48.0 | -0.07 | 8.6 | 10.7 | 3.4 |

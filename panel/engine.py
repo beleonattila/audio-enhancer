@@ -296,8 +296,10 @@ def _voicefixer(ctx, inp, out, p):
     ctx.proc([E.pyenv('envs/vf'), os.path.join(ROOT, 'experiments', 'voicefixer_run.py'), inp, out, '--mode', str(p['mode'])])
 
 
-DEFAULT_PIPELINE = ['cvse', 'sep_sidon', 'dfn', 'repair', 'mix', 'eq', 'deesser', 'compressor', 'room', 'loudness']
-DEFAULT_OVERRIDES = {'dfn': {'atten': 8}, 'mix': {'percent': 50, 'with': '#1'}}   # '#1' = first step of the pipeline
+# DialogueSidon2 + LavaSR: separation and restoration in one pass, quietest pauses (no DeepFilterNet3 needed), fewer
+# changed words than Separate + Sidon in the szinek word check. The 20 % mix with the input is a starting point.
+DEFAULT_PIPELINE = ['dsidon2', 'repair', 'mix', 'eq', 'deesser', 'compressor', 'room', 'loudness']
+DEFAULT_OVERRIDES = {'dsidon2': {'bwe': 'LavaSR'}, 'mix': {'percent': 20, 'with': 'input'}}   # '#k' = k-th step
 
 
 def make_key(prev, kind, params, extra=''):

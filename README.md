@@ -78,9 +78,9 @@ A local web UI for building, auditioning and running pipelines visually. Start i
 - **Rules of thumb** gives the recommended step order: de-reverb → clean → restore → repair & mix → master.
 - **Active step** explains the tile you last clicked, ran or added: what the step does and where it belongs in the chain. It also lists every setting with its current value, default, recommended range and what changing it does to the sound. The texts are in [panel/help.py](panel/help.py).
 
-**Default pipeline:** ClearerVoice SE → Separate + Sidon → DeepFilterNet3 → Dropout repair → Mix 50 % with step 1 → Tone EQ → De-esser → Compressor → Room → Loudness.
+**Default pipeline:** DialogueSidon2 (bandwidth extension: LavaSR) → Dropout repair → Mix 20 % with the input → Tone EQ → De-esser → Compressor → Room → Loudness. The previous default, with the Sidon chain, was ClearerVoice SE → Separate + Sidon → DeepFilterNet3 (8 dB) → Dropout repair → Mix 50 % with step 1 → the same mastering steps.
 
-The ClearerVoice, Separate + Sidon, RoFormer / UVR, resemble-enhance and VoiceFixer steps need the extra environments from `./setup.sh --all`.
+The DialogueSidon2, LavaSR, ClearerVoice, Separate + Sidon, RoFormer / UVR, resemble-enhance and VoiceFixer steps need the extra environments from `./setup.sh --all`.
 
 ## Presets and parameters
 
