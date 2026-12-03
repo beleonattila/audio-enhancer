@@ -72,11 +72,14 @@
         <li><b>De-reverb first</b>, on the untouched recording: <i class="c">WPE</i>, <i class="m">RoFormer</i>, <i class="m">UVR DeEcho</i>.
           Placed after other steps they barely find any reverb. Stereo RoFormer models need real stereo; mono files use the mono model.</li>
         <li><b>Then a filter-type cleaner</b>: <i class="m">ClearerVoice SE</i>, <i class="m">DeepFilterNet3</i> or <i class="c">FFT denoise</i>.
-          They only filter, so overlapping voices survive. One is usually enough.</li>
-        <li><b>At most one generative step</b>: <i class="m">Sidon</i>, <i class="m">Separate + Sidon</i>, <i class="m">resemble-enhance</i>
-          or <i class="m">VoiceFixer</i>. Use <i class="m">Separate + Sidon</i> when the hosts talk over each other.</li>
-        <li><b>After a generative step</b>: a light <i class="m">DeepFilterNet3</i> (8–15 dB) for leftover noise,
-          then <i class="c">Dropout repair</i> to bring back erased syllables.</li>
+          They only filter, so overlapping voices survive. One is usually enough. Not before <i class="m">DialogueSidon2</i>:
+          it cleans by itself and was tested on the untouched recording.</li>
+        <li><b>At most one generative step</b>: <i class="m">DialogueSidon2</i> (bandwidth extension: LavaSR) for two people talking,
+          the default; otherwise <i class="m">Sidon</i>, <i class="m">Separate + Sidon</i>, <i class="m">resemble-enhance</i> or
+          <i class="m">VoiceFixer</i>. Check its result with the <b>Word check</b>.</li>
+        <li><b>After a generative step</b>: a light <i class="m">DeepFilterNet3</i> (8–15 dB) for leftover noise (not needed after
+          <i class="m">DialogueSidon2</i>), then <i class="c">Dropout repair</i> to bring back erased syllables. It also applies the
+          spans you marked Revert in the Word check.</li>
         <li><b>Mix for naturalness</b>: 10–50 % of the input or of a filter-only step (e.g. ClearerVoice SE) hides gating, warble
           and the sterile sound.</li>
         <li><b>Master last, in this order</b>: <i class="c">Tone EQ</i> → <i class="c">De-esser</i> → <i class="c">Expander</i> →
