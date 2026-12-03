@@ -107,7 +107,9 @@ STEPS = {
                        "natural texture without the noise. It must be a step above this one."})),
     'repair': dict(
         desc="Compares the audio with a lightly denoised input every 10 ms. Where a neural step erased speech (quiet "
-             "syllables, consonants under overlapping speech), it crossfades to the EQ-matched original for that moment.",
+             "syllables, consonants under overlapping speech), it crossfades to the EQ-matched original for that moment. "
+             "It also applies the input file's ranges in fixes.json: the spans marked 'Revert' in the Word check "
+             "(the button at the top right) and enhance.py --fix ranges. Those always fall back to the original.",
         where="Right after the generative step (and its DeepFilterNet3).",
         params=dict(
             deficit="Every 10 ms the speech level of the current audio is compared with the original. If it is at least "

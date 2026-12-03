@@ -17,6 +17,9 @@ models/
 *.ogg
 *.opus
 
+# Word check results, verdicts and clips: transcripts and voices of the recordings
+dataset/
+
 # Scratch / intermediate results
 work/
 *.log

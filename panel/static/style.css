@@ -37,6 +37,7 @@ header { display: flex; align-items: center; gap: 24px; padding: 14px 22px 6px; 
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: .3px; }
 .brand svg { color: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan)); }
 .hint { color: var(--dim); font-size: 12px; }
+.navlink { margin-left: auto; text-decoration: none; color: var(--text); }
 
 /* ---- ribbon ---- */
 .ribbon { margin: 6px 22px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px 8px; }

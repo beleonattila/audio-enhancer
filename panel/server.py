@@ -5,9 +5,11 @@ from flask import Flask, jsonify, request, send_file, send_from_directory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine
+import review
 
 ROOT = engine.ROOT
 app = Flask(__name__, static_folder='static', static_url_path='/static')
+app.register_blueprint(review.bp)
 S = dict(path=None, start=0.0, end=0.0, full=0.0, job=None, out_dir=None, final=None)   # single-user session state
 
 

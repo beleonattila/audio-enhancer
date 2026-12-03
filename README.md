@@ -101,6 +101,24 @@ Override any parameter with `--set key=value`; `--mix N` is a shortcut for `orig
 
 The time is relative to the snippet; `@0.6` means a 60% fallback to the original. The range is stored in absolute file time in `fixes.json`, and every later render of that file applies it, including the full one. `--clear-fixes` removes a file's stored ranges.
 
+**Word check.** Generative steps sometimes change words, and on Hungarian dialogue the quality scores can't tell.
+The word check finds those places, so you only listen to them:
+
+```bash
+.venv/bin/python scripts/wordcheck.py raw/episode.mp3 enhanced.wav --label "Separate + Sidon"
+```
+
+- Whisper large-v3-turbo transcribes both versions and the differences are aligned.
+- Each difference gets a score: how much less each audio supports the other version's words. A high score means
+  a likely real change, not just Whisper spelling the same sounds differently.
+- The enhanced file must be time-aligned with the original, which every pipeline step and panel cache result is.
+- A full hour takes about 13 minutes on the RTX 4050.
+- Review the result with **Word check** at the top right of the control panel. For each flag, play both
+  versions and mark it **OK**, **Revert** or **Unsure**. Reverted spans go into `fixes.json`, so the panel's
+  Dropout repair step and `enhance.py` fall back to the original there.
+- Every verdict, with both clips and transcripts, is saved to `dataset/` (local, git-ignored) for tuning later
+  (see `docs/roadmap_hungarian_data.md`).
+
 ## How the chain was chosen
 
 Candidates were run on two 60 s excerpts of a real episode: two speakers in a living room, recorded on a phone, 68 kbps MP3. Each was scored with [DNSMOS P.835](https://github.com/microsoft/DNS-Challenge) (SIG/BAK/OVRL) and [UTMOS22](https://github.com/tarepan/SpeechMOS). Higher is better on both.
@@ -154,11 +172,13 @@ panel/
   server.py                Flask API: file dialogs, waveform peaks, spectrograms, cut/save, run / run-to-step, progress
   engine.py                step registry (classic + neural), cached step execution, progress parsing
   help.py                  explanations of every step and setting shown in the panel
+  review.py                Word check review: plays flagged spans, saves verdicts, turns reverts into fixes.json
   static/                  the UI (index.html, app.js, style.css; wavesurfer.js and Lucide icons from CDN)
 setup.sh                   environment setup
 scripts/
   sidon_enhance.py         Sidon restoration, segmented
   lavasr_enhance.py        LavaSR v2 bandwidth extension, segmented, automatic cutoff (envs/lavasr)
+  wordcheck.py             finds where an enhancer changed the words (Whisper on both versions, forced scoring)
   dfn_enhance.py           DeepFilterNet3, segmented
   separate.py              2-speaker separation (ClearerVoice MossFormer2 SS), level-consistent, speaker order tracked
   wpe_run.py               WPE dereverberation (classical), segmented, keeps stereo

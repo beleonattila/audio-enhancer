@@ -1,6 +1,6 @@
 # Idea: a Hungarian dialogue dataset that makes the pipeline better over time (December 2026)
 
-Status: **idea, waiting on the podcasters.** Nothing is built yet. Before starting, find out: their approval (both
+Status: **step 1 built (December 2026), the rest waiting on the podcasters.** Before starting, find out: their approval (both
 hosts' voices would be used for testing and possibly training), the microphone brand and how they set it up,
 and which raw files exist.
 
@@ -13,7 +13,7 @@ well. The channel also has episodes recorded with proper microphones: clean Hung
 
 ## Plan
 
-1. **Word check with review (needs nothing from the podcasters).** Whisper transcribes the original and the enhanced
+1. **Word check with review (built: `scripts/wordcheck.py`, Word check page in the panel, `dataset/`).** Whisper transcribes the original and the enhanced
    version with word timestamps. The two are aligned and every span where the words differ is flagged. The flags
    feed the dropout repair (`fixes.json`), and a review view in the panel lets you mark each spot: enhanced is fine
    / revert to original / better with another tool. **Every verdict is saved to a local dataset:** span, both audio

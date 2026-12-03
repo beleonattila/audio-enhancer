@@ -110,12 +110,26 @@ def _mix(ctx, inp, out, p):
     sf.write(out, (1 - m) * x + m * o * (E.speech_rms(x) / max(E.speech_rms(o), 1e-9)), E.SR, subtype='FLOAT')
 
 
+def source_fixes(source):
+    """fixes.json ranges of the input file (Word check 'revert' verdicts, enhance.py --fix) overlapping the section,
+    in section time: [(start, end, mix)]."""
+    try:
+        with open(os.path.join(ROOT, 'fixes.json'), encoding='utf-8') as f:
+            fx = json.load(f).get(os.path.basename(source['path']), [])
+    except FileNotFoundError:
+        return []
+    off, end = source['start'] or 0.0, source['end'] or float('inf')
+    return [(round(max(a, off) - off, 3), round(min(b, end) - off, 3), m) for a, b, m in fx if b > off and a < end]
+
+
 @step('repair', 'Dropout repair (restore syllables a neural step erased)', 'classic', 'bandage',
       [P('deficit', 'Trigger deficit (dB)', 12, lo=6, hi=24, step=1)], short='Dropout repair')
 def _repair(ctx, inp, out, p):
     ref = ctx.ref_input_denoised()
-    y, spans = E.repair_dropouts(E.read48(inp), E.read48(ref), p['deficit'])
-    ctx.log(f"repaired {len(spans)} dropouts ({sum(e - s for s, e in spans):.1f} s)")
+    manual = source_fixes(ctx.source)
+    y, spans = E.repair_dropouts(E.read48(inp), E.read48(ref), p['deficit'], manual)
+    ctx.log(f"repaired {len(spans)} dropouts ({sum(e - s for s, e in spans):.1f} s)" +
+            (f", {len(manual)} ranges from fixes.json" if manual else ''))
     sf.write(out, y, E.SR, subtype='FLOAT')
 
 
@@ -311,6 +325,9 @@ def chain_keys(source, pipeline):
             w = params['with']
             if w and w.startswith('#'): w = pipeline[int(w[1:]) - 1]['uid']
             extra = keys.get(w, ikey) if w not in ('input', '') else ikey
+        elif t['type'] == 'repair':   # a change in fixes.json re-runs the repair step
+            fx = source_fixes(source)
+            extra = json.dumps(fx) if fx else ''
         prev = keys[t['uid']] = make_key(prev, t['type'], params, extra)
     return keys
 
